@@ -1,0 +1,16 @@
+export const MOTIVATIONS = [
+  "Small steps still move you forward.",
+  "Done is cozier than perfect.",
+  "One task at a time, one sip of tea at a time.",
+  "You don't have to do it all — just the next little thing.",
+  "Rest is part of the plan, too.",
+  "Tiny progress is still progress. Celebrate it!",
+  "Be gentle with yourself today.",
+  "Plant a seed now; future you will love the garden.",
+  "Your pace is the right pace.",
+  "A tidy list makes a calm mind.",
+  "Start with the easy one — momentum is magic.",
+  "Every checkmark is a little gift to yourself.",
+  "You've handled hard days before. You've got this one too.",
+  "Focus on what's in front of you; the rest can wait its turn.",
+]

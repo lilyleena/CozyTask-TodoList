@@ -1,26 +1,242 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ------------------------------------------------------------------
+ * CozyTask design tokens
+ * Palette: cream paper, plum-ink outlines, pastel pink / sage / butter.
+ * ------------------------------------------------------------------ */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-pixel);
+  --font-pixel: var(--font-pixel);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Cozy palette */
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-pink-50: var(--pink-50);
+  --color-pink-100: var(--pink-100);
+  --color-pink-300: var(--pink-300);
+  --color-pink-500: var(--pink-500);
+  --color-pink-700: var(--pink-700);
+  --color-sage-100: var(--sage-100);
+  --color-sage-300: var(--sage-300);
+  --color-sage-500: var(--sage-500);
+  --color-sage-700: var(--sage-700);
+  --color-butter-100: var(--butter-100);
+  --color-butter-300: var(--butter-300);
+  --color-butter-500: var(--butter-500);
+  --color-sky-100: var(--sky-100);
+  --color-sky-300: var(--sky-300);
+  --color-lilac-100: var(--lilac-100);
+  --color-lilac-300: var(--lilac-300);
+  --color-peach-100: var(--peach-100);
+  --color-peach-300: var(--peach-300);
+  --color-coral-300: var(--coral-300);
+  --color-coral-500: var(--coral-500);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --animate-pop: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-float-up: float-up 900ms ease-out forwards;
+  --animate-bob: bob 2.4s ease-in-out infinite;
+  --animate-page-in: page-in 320ms ease-out;
+  --animate-wiggle: wiggle 500ms ease-in-out;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --cream: #fff6ea;
+  --paper: #fffdf8;
+  --ink: #4b3b47;
+  --ink-soft: #7a6672;
+  --line: #eadbc8;
+
+  --pink-50: #fff4f6;
+  --pink-100: #ffe5ec;
+  --pink-300: #f9bccb;
+  --pink-500: #ef8fab;
+  --pink-700: #c2577a;
+  --sage-100: #e9f2e2;
+  --sage-300: #c3dbb5;
+  --sage-500: #93bb84;
+  --sage-700: #5d8a54;
+  --butter-100: #fff4d1;
+  --butter-300: #ffe08e;
+  --butter-500: #f1c14f;
+  --sky-100: #e4f1f8;
+  --sky-300: #b6d7ea;
+  --lilac-100: #f0e8f8;
+  --lilac-300: #d5c4ec;
+  --peach-100: #ffece0;
+  --peach-300: #ffc6a5;
+  --coral-300: #f8a9a0;
+  --coral-500: #e2706a;
+
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--pink-300);
+  --primary-foreground: var(--ink);
+  --secondary: var(--sage-300);
+  --secondary-foreground: var(--ink);
+  --muted: #f6ecdf;
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--pink-100);
+  --accent-foreground: var(--ink);
+  --destructive: #cf4a5f;
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--pink-500);
+  --radius: 0.875rem;
+
+  /* soft hard-edged "sticker" shadow used across cards & buttons */
+  --shadow-ink: 0 3px 0 0 var(--ink);
+  --shadow-soft: 0 4px 0 0 #ecdcc8;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* faint dotted "planner paper" texture */
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--line) 70%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--pink-300);
+    color: var(--ink);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------
+ * Pixel utilities
+ * ------------------------------------------------------------------ */
+
+/* A rounded sticker card: ink outline + a chunky hard shadow. */
+@utility cozy-card {
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 0 0 var(--ink);
+}
+
+/* Notched 8-bit corners drawn with box-shadows (no border-radius). */
+@utility pixel-frame {
+  border-radius: 0;
+  box-shadow:
+    0 -3px 0 0 var(--ink),
+    0 3px 0 0 var(--ink),
+    -3px 0 0 0 var(--ink),
+    3px 0 0 0 var(--ink);
+}
+
+@utility pixelated {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+@utility font-pixel {
+  font-family: var(--font-pixel);
+  /* 400 is hairline-thin at display sizes; 600 keeps strokes solid and glyphs (5 vs S) distinct. */
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(4px) scale(0.9); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-28px) scale(1.05); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+
+@keyframes sparkle {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+}
+
+@keyframes strike {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(10px, -18px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

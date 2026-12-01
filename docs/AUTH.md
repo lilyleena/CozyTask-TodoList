@@ -45,7 +45,7 @@ works on the production URL (and custom domains) but not on preview URLs.
    | Name | Value |
    | --- | --- |
    | `DATABASE_URL` | Neon pooled connection string |
-   | `DIRECT_URL` | Neon direct connection string (used by migrations) |
+   | `DIRECT_URL` (or `DATABASE_URL_UNPOOLED`) | Neon direct connection string (used by migrations) |
    | `AUTH_SECRET` | a new long random string (don't reuse the local one) |
    | `AUTH_GOOGLE_ID` | Google client ID |
    | `AUTH_GOOGLE_SECRET` | Google client secret |

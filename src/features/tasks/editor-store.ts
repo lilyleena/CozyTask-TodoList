@@ -1,6 +1,7 @@
 "use client"
 
 import { create } from "zustand"
+import { useAuthStore } from "@/features/account/auth-store"
 import type { Task, TaskInput } from "./types"
 
 interface EditorState {
@@ -21,7 +22,12 @@ export const useTaskEditor = create<EditorState>()((set) => ({
   task: null,
   defaults: {},
   session: 0,
-  openCreate: (defaults = {}) => set((s) => ({ open: true, task: null, defaults, session: s.session + 1 })),
+  // Creating needs an account: signed-out users get the sign-in popup instead (with their draft kept).
+  openCreate: (defaults = {}) =>
+    void useAuthStore
+      .getState()
+      .requireSignIn(defaults)
+      .then((ok) => ok && set((s) => ({ open: true, task: null, defaults, session: s.session + 1 }))),
   openEdit: (task) => set((s) => ({ open: true, task, defaults: {}, session: s.session + 1 })),
   close: () => set({ open: false }),
 }))

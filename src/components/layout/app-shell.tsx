@@ -15,6 +15,7 @@ import { useFocusTicker } from "@/features/focus/use-focus-ticker"
 import { TaskEditorDialog } from "@/features/tasks/components/task-form-dialog"
 import { useTaskEditor } from "@/features/tasks/editor-store"
 import { WelcomeDialog } from "@/features/settings/components/welcome-dialog"
+import { SignInPrompt } from "@/features/account/components/sign-in-prompt"
 import { GoogleSync } from "@/features/google/components/google-sync"
 import { todayKey } from "@/lib/date"
 import { PixelProgress } from "@/components/pixel/pixel-progress"
@@ -216,6 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <GoogleSync />
           <TaskEditorDialog />
           <WelcomeDialog />
+          <SignInPrompt />
         </>
       )}
       <Toaster position="top-center" richColors={false} />

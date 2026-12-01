@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { todayKey } from "@/lib/date"
 import { useSettingsStore } from "@/features/settings/store"
+import { useAuthStore } from "@/features/account/auth-store"
 import { useTaskEditor } from "../editor-store"
 import { quickAddSchema } from "../schema"
 import { useTaskActions } from "../use-task-actions"
@@ -48,7 +49,9 @@ export function QuickAdd({ defaults, placeholder = "Add a task for today…" }: 
     ...defaults,
   })
 
-  const onSubmit = handleSubmit(({ title }) => {
+  const onSubmit = handleSubmit(async ({ title }) => {
+    // Signed out: show the sign-in popup and keep the typed title in the box.
+    if (!(await useAuthStore.getState().requireSignIn(base(title)))) return
     create(base(title))
     reset()
   })

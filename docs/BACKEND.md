@@ -2,7 +2,7 @@
 
 CozyTask stores everything in `localStorage`. Google Calendar sync runs through an Apps Script bridge and needs no backend. This is the plan for adding a real backend later without rewriting the UI.
 
-Auth.js with Google sign-in needs a Google Cloud OAuth client. Email (magic link) or GitHub sign-in are alternatives that avoid it.
+Sign-in uses Auth.js with Google, and everything deploys to Vercel + Neon. See [AUTH.md](AUTH.md).
 
 ## Reusable pieces
 
@@ -15,60 +15,17 @@ Auth.js with Google sign-in needs a Google Cloud OAuth client. Email (magic link
 
 ## Steps
 
-1. **Database.** Add Prisma with PostgreSQL. Draft model:
+1. **Database.** ✅ Done. Prisma 7 + PostgreSQL. The schema is in `prisma/schema.prisma`, config in `prisma.config.ts`, and the server-only client in `src/lib/db.ts`. Setup:
 
-   ```prisma
-   model User {
-     id            String   @id @default(cuid())
-     email         String   @unique
-     name          String?
-     weekStartsOn  Int      @default(1)
-     soundEnabled  Boolean  @default(true)
-     tasks         Task[]
-     companion     Companion?
-     sessions      FocusSession[]
-     // + Auth.js Account / Session / VerificationToken models
-   }
-
-   model Task {
-     id          String    @id @default(cuid())
-     userId      String
-     user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-     title       String    @db.VarChar(80)
-     description String    @default("") @db.VarChar(400)
-     category    String
-     priority    String
-     dueDate     String?   // "yyyy-MM-dd": calendar day, deliberately not a timestamp
-     dueTime     String?   // "HH:mm"
-     completed   Boolean   @default(false)
-     completedAt DateTime?
-     createdAt   DateTime  @default(now())
-     updatedAt   DateTime  @updatedAt
-     @@index([userId, dueDate])
-   }
-
-   model Companion {
-     userId         String  @id
-     user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-     name           String  @default("Mochi")
-     xp             Int     @default(0)
-     dailyGoal      Int     @default(3)
-     treats         Json
-     awarded        Json
-     lastRewardDate String?
-   }
-
-   model FocusSession {
-     id          String   @id @default(cuid())
-     userId      String
-     user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-     mode        String
-     minutes     Int
-     completedAt DateTime
-   }
+   ```sh
+   cp .env.example .env        # set DATABASE_URL
+   docker compose up -d        # or use a hosted Postgres
+   pnpm db:migrate             # creates prisma/migrations and the tables
    ```
 
-2. **Auth.** Add Auth.js with the Prisma adapter. Guard the data routes in `proxy.ts`; in Next 16, `middleware` was renamed `proxy`.
+   On Vercel, the `vercel-build` script applies migrations (`prisma migrate deploy`) before building. The client is regenerated on `pnpm install` (postinstall). Differences from the original draft: settings and timer durations are columns on `User`, treats are three int columns, and the client-side `awarded` map is `Task.xpAwarded`. The live timer state stays on the device.
+
+2. **Auth.** ✅ Done. Auth.js v5 with Google sign-in. See [AUTH.md](AUTH.md). Sign-in is optional for now. Use `getCurrentUser()` from `src/lib/session.ts` inside every Server Action. A `proxy.ts` guard can come with step 3, once there are routes that require sign-in.
 3. **Server Actions.** For example `createTask(input)`: check the user is logged in, run `taskInputSchema.parse(input)`, then `prisma.task.create`. Do the same for update, complete and delete. Award XP on the server so it can't be faked.
 4. **Client stores become caches.** Each store action calls its Server Action and updates the store with an optimistic update. Remove `persist` (or keep it only as an offline cache).
 5. **Migration.** On first sign-in, if `localStorage` has data, offer "Import your local planner". Build it with `createBackup()`, send it to a `importBackup` action that validates with `backupSchema`, then clear local storage.

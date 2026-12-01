@@ -1,0 +1,158 @@
+// CozyTask database schema. See docs/BACKEND.md for the migration plan.
+// The connection URL lives in prisma.config.ts (Prisma 7), not here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Mirrors CATEGORY_IDS in src/features/tasks/schema.ts
+enum Category {
+  personal
+  work
+  study
+  health
+  home
+  errands
+}
+
+/// Mirrors PRIORITY_IDS in src/features/tasks/schema.ts
+enum Priority {
+  low
+  medium
+  high
+}
+
+/// Mirrors TIMER_MODES in src/features/focus/schema.ts
+enum TimerMode {
+  focus
+  short
+  long
+}
+
+model User {
+  id            String    @id @default(cuid())
+  /// Auth.js display name from the sign-in provider.
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+
+  // ----- settings (src/features/settings/schema.ts) -----
+  /// The name CozyTask greets the user with (USER_NAME_MAX = 24).
+  displayName     String   @default("") @db.VarChar(24)
+  /// 0 = Sunday, 1 = Monday
+  weekStartsOn    Int      @default(1) @db.SmallInt
+  soundEnabled    Boolean  @default(true)
+  defaultCategory Category @default(personal)
+  defaultPriority Priority @default(medium)
+  onboarded       Boolean  @default(false)
+
+  // ----- focus timer durations in minutes (src/features/focus/schema.ts) -----
+  focusMinutes      Int @default(25) @db.SmallInt
+  shortBreakMinutes Int @default(5) @db.SmallInt
+  longBreakMinutes  Int @default(15) @db.SmallInt
+  longBreakEvery    Int @default(4) @db.SmallInt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tasks         Task[]
+  companion     Companion?
+  focusSessions FocusSession[]
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model Task {
+  /// Client-generated (crypto.randomUUID) so optimistic updates and backup imports keep their ids.
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String    @db.VarChar(80)
+  description String    @default("") @db.VarChar(400)
+  category    Category  @default(personal)
+  priority    Priority  @default(medium)
+  /// "yyyy-MM-dd": a calendar day, deliberately not a timestamp
+  dueDate     String?   @db.VarChar(10)
+  /// "HH:mm"
+  dueTime     String?   @db.VarChar(5)
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  /// XP the companion got for completing this task; replaces the client-side `awarded` map.
+  xpAwarded   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, dueDate])
+  @@index([userId, completedAt])
+}
+
+model Companion {
+  userId         String   @id
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String   @default("Mochi") @db.VarChar(16)
+  xp             Int      @default(0)
+  dailyGoal      Int      @default(3) @db.SmallInt
+  rewardsClaimed Int      @default(0)
+  /// "yyyy-MM-dd"
+  lastRewardDate String?  @db.VarChar(10)
+  strawberries   Int      @default(0)
+  cookies        Int      @default(0)
+  onigiri        Int      @default(0)
+  updatedAt      DateTime @updatedAt
+}
+
+/// Completed timer sessions (focus history). The live timer state stays on the device.
+model FocusSession {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode        TimerMode
+  minutes     Float
+  completedAt DateTime
+
+  @@index([userId, completedAt])
+}
+
+// ----- Auth.js (@auth/prisma-adapter) -----
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}

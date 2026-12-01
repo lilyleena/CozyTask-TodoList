@@ -1,0 +1,23 @@
+# Local Postgres for development: `docker compose up -d`
+# Host port 5433 so it does not clash with a natively installed Postgres on 5432.
+# Optional: you can point DATABASE_URL at a Neon dev branch instead and skip Docker.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cozytask
+      POSTGRES_PASSWORD: cozytask
+      POSTGRES_DB: cozytask
+    ports:
+      - "5433:5432"
+    volumes:
+      - cozytask-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cozytask"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  cozytask-db:

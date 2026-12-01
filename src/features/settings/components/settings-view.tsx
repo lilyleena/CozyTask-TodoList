@@ -34,7 +34,8 @@ import { profileFormSchema, USER_NAME_MAX } from "../schema"
 import { useSettingsStore } from "../store"
 import { GoogleCalendarCard } from "@/features/google/components/google-connect"
 
-export function SettingsView() {
+/** `account` is a server-rendered slot (the Account card reads the session on the server). */
+export function SettingsView({ account }: { account?: ReactNode }) {
   // Remount the profile form whenever the saved values change (save, import, reset).
   const profileKey = useSettingsStore((s) => s.userName) + "|" + useCompanionStore((s) => s.name)
   return (
@@ -42,6 +43,7 @@ export function SettingsView() {
       <PageHeader title="Settings" subtitle="Make CozyTask feel like yours." />
       <div className="grid gap-6 [&>*]:min-w-0 xl:grid-cols-2">
         <ProfileCard key={profileKey} />
+        {account}
         <GoogleCalendarCard />
         <PreferencesCard />
         <DataCard />
@@ -301,7 +303,7 @@ function AboutCard() {
           <b>Keyboard:</b> press <kbd className="rounded border-2 border-ink bg-paper px-1.5 font-bold">N</kbd> anywhere to add a task.
         </li>
         <li>
-          <b>Privacy:</b> no account, no tracking — your planner never leaves this device unless you export it.
+          <b>Privacy:</b> no tracking. Sign in with Google to add tasks. Your planner stays on this device unless you export it.
         </li>
         <li>
           <b>Version:</b> 1.0

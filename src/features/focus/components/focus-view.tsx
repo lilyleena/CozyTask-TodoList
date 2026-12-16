@@ -27,10 +27,12 @@ export function FocusView() {
       <PageHeader title="Focus" subtitle="Work in cozy little sprints. Each focus minute earns Mochi 1 XP." />
       <div className="grid gap-6 [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_340px]">
         <TimerCard />
-        <div className="grid content-start gap-6 [&>*]:min-w-0 md:grid-cols-2 xl:grid-cols-1">
-          <BlockerCard />
+        <div className="grid gap-6 [&>*]:min-w-0 md:grid-cols-2 xl:grid-cols-1 xl:grid-rows-[auto_1fr]">
           <SettingsCard />
           <HistoryCard />
+        </div>
+        <div className="xl:col-span-2">
+          <BlockerCard />
         </div>
       </div>
     </>
@@ -49,7 +51,7 @@ function TimerCard() {
   const inCycle = s.cycleCount % s.settings.longEvery
 
   return (
-    <section className={cn("cozy-card p-5 transition-colors duration-500 sm:p-8", style.bg)}>
+    <section className={cn("cozy-card flex flex-col justify-center p-5 transition-colors duration-500 sm:p-8", style.bg)}>
       <div role="group" aria-label="Timer mode" className="mx-auto flex w-fit flex-wrap justify-center gap-1 rounded-2xl border-2 border-ink bg-paper p-1">
         {(Object.keys(MODE_META) as TimerMode[]).map((m) => (
           <button

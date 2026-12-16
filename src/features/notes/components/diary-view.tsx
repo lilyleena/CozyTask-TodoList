@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useMemo } from "react"
 import { format } from "date-fns"
-import { ChevronLeft, ChevronRight, PenLine, Trash2 } from "lucide-react"
+import { BookHeart, ChevronLeft, ChevronRight, PenLine, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { SectionTitle } from "@/components/layout/page-header"
 import { EmptyState } from "@/components/pixel/empty-state"
@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils"
 import { useAuthStore } from "@/features/account/auth-store"
 import { MOOD_IDS, MOODS, type DiaryEntry } from "../schema"
 import { useNotesStore } from "../store"
+import { DailyPrompt, MoodCalendar } from "./diary-extras"
+import { MoodFace } from "./mood-face"
 import { RichEditor } from "./rich-editor"
 
 const hrefFor = (date: DateKey) => `/notes/diary?date=${date}`
@@ -52,7 +54,7 @@ export function DiaryView() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
       <article className="cozy-card min-w-0 p-4 sm:p-6">
         <div className="mb-4 flex items-center gap-2">
           <Button variant="outline" size="icon" aria-label="Previous day" onClick={() => router.replace(hrefFor(shiftDateKey(date, -1)))}>
@@ -96,14 +98,14 @@ export function DiaryView() {
                         : "border-line bg-paper text-ink-soft hover:border-ink-soft"
                     )}
                   >
-                    <span className="text-lg leading-none" aria-hidden>
-                      {MOODS[id].emoji}
-                    </span>
+                    <MoodFace mood={id} className="h-7" />
                     {MOODS[id].label}
                   </button>
                 ))}
               </div>
             </fieldset>
+
+            <DailyPrompt key={date} date={date} />
 
             <RichEditor
               key={`${date}:${generation}`}
@@ -127,19 +129,22 @@ export function DiaryView() {
         )}
       </article>
 
-      <aside className="content-start">
+      <aside className="grid min-w-0 grid-cols-1 content-start gap-5">
+        <MoodCalendar entries={past} selected={date} today={today} hrefFor={hrefFor} />
+        <div className="min-w-0">
         <SectionTitle>Past entries</SectionTitle>
         {past.length === 0 ? (
           <p className="text-sm text-ink-soft">Your diary entries will collect here.</p>
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {past.map((e) => (
-              <li key={e.date}>
+              <li key={e.date} className="min-w-0">
                 <EntryLink entry={e} active={e.date === date} />
               </li>
             ))}
           </ul>
         )}
+        </div>
       </aside>
     </div>
   )
@@ -156,9 +161,11 @@ function EntryLink({ entry, active }: { entry: DiaryEntry; active: boolean }) {
         active ? "border-ink bg-pink-100 shadow-[0_3px_0_0_var(--ink)]" : "border-line bg-paper hover:border-ink-soft"
       )}
     >
-      <span className="text-xl leading-none" aria-hidden>
-        {entry.mood ? MOODS[entry.mood].emoji : "📔"}
-      </span>
+      {entry.mood ? (
+        <MoodFace mood={entry.mood} className="h-8 shrink-0 self-center" />
+      ) : (
+        <BookHeart className="size-8 shrink-0 self-center p-1 text-pink-700" aria-hidden />
+      )}
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-bold">{relativeDayLabel(entry.date)}</span>
         <span className="block truncate text-xs text-ink-soft">{entry.text || MOODS[entry.mood ?? "okay"].label}</span>

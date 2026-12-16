@@ -17,7 +17,8 @@ export function BlockerCard() {
   const { connected, cancelled } = useBlockerStore()
 
   return (
-    <section className="cozy-card p-5">
+    <section className="cozy-card grid grid-cols-1 gap-4 p-5 md:grid-cols-2 md:items-center md:gap-8">
+      <div>
       <SectionTitle
         aside={<PixelSwitch label="Block distracting sites" checked={enabled} onCheckedChange={setEnabled} />}
       >
@@ -31,9 +32,10 @@ export function BlockerCard() {
           </li>
         ))}
       </ul>
+      </div>
 
       {enabled && !connected && (
-        <div className="mt-4 rounded-xl border-2 border-dashed border-coral-300 bg-coral-300/10 p-3 text-xs">
+        <div className="rounded-xl border-2 border-dashed border-coral-300 bg-coral-300/10 p-3 text-xs">
           <p className="font-bold">One-time setup (Chrome or Edge, on a computer)</p>
           <ol className="mt-1.5 grid list-decimal gap-1 pl-4">
             <li>
@@ -49,7 +51,7 @@ export function BlockerCard() {
       )}
 
       {enabled && connected && (
-        <div className="mt-4 rounded-xl bg-muted p-3">
+        <div className="rounded-xl bg-muted p-3">
           <p className="flex items-center gap-2 text-sm font-bold" role="status">
             {cancelled && inSession ? <ShieldOff className="size-4" /> : <ShieldCheck className="size-4" />}
             {!inSession

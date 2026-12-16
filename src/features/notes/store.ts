@@ -31,8 +31,8 @@ interface NotesState {
   diary: DiaryEntry[]
   /** Bumped when data is replaced from outside (import, reset) so open editors remount. */
   generation: number
-  addNote: () => Note
-  updateNote: (id: string, patch: Partial<Pick<Note, "icon" | "title" | "pinned" | "content" | "text">>) => void
+  addNote: (template?: Partial<Pick<Note, "icon" | "title" | "color" | "content" | "text">>) => Note
+  updateNote: (id: string, patch: Partial<Pick<Note, "icon" | "title" | "pinned" | "color" | "content" | "text">>) => void
   deleteNote: (id: string) => Note | undefined
   restoreNote: (note: Note) => void
   addDiaryEntry: (date: DateKey) => void
@@ -49,15 +49,17 @@ export const useNotesStore = create<NotesState>()(
       diary: [],
       generation: 0,
 
-      addNote: () => {
+      addNote: (template) => {
         const now = new Date().toISOString()
         const note: Note = {
           id: createId(),
           icon: "📝",
           title: "",
           pinned: false,
+          color: "paper",
           content: emptyDoc(),
           text: "",
+          ...template,
           createdAt: now,
           updatedAt: now,
         }

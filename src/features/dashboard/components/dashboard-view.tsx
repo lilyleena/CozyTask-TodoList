@@ -88,7 +88,7 @@ function UpcomingCard() {
       {upcoming.length === 0 ? (
         <EmptyState compact art="cat" title="All clear ahead" message="No future tasks yet." />
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {upcoming.map((t) => {
             const cat = CATEGORY_MAP[t.category]
             return (

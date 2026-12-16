@@ -34,7 +34,7 @@ export function TodayScheduleCard() {
       ) : events.length === 0 ? (
         <p className="text-sm text-ink-soft">No events today — your calendar is wide open ✿</p>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {events.slice(0, 6).map((e) => (
             <li key={e.id}>
               <GoogleEventItem event={e} day={today} compact />

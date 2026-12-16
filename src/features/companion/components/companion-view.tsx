@@ -21,7 +21,7 @@ import { TREATS, type TreatId } from "../lib/treats"
 import { COMPANION_NAME_MAX, renameSchema } from "../schema"
 import { useCompanionStore } from "../store"
 import { useCompanion, useToday } from "../use-companion"
-import { CharacterPicker } from "./character-picker"
+import { CharacterPicker, TILE_GRID } from "./character-picker"
 import { CompanionSprite } from "./companion-sprite"
 
 export function CompanionView() {
@@ -102,7 +102,7 @@ function NameEditor() {
   if (!editing)
     return (
       <div className="flex items-center gap-2">
-        <h2 className="font-pixel text-3xl">{name}</h2>
+        <h2 className="font-pixel min-w-0 text-3xl wrap-anywhere">{name}</h2>
         <Button
           variant="ghost"
           size="icon-sm"
@@ -228,14 +228,14 @@ function AccessoriesCard({ level, mood }: { level: number; mood: ReturnType<type
   return (
     <section className="cozy-card p-5 sm:p-6">
       <SectionTitle>Wardrobe</SectionTitle>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul className={TILE_GRID}>
         {UNLOCKABLES.map((u) => {
           const unlocked = level >= u.level
           return (
             <li
               key={u.id}
               className={cn(
-                "flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center",
+                "flex flex-col items-center gap-1 rounded-2xl border-2 px-1.5 py-2.5 text-center",
                 unlocked ? "border-ink bg-pink-50" : "border-dashed border-line bg-muted/50"
               )}
             >
@@ -243,12 +243,12 @@ function AccessoriesCard({ level, mood }: { level: number; mood: ReturnType<type
                 <PixelSprite
                   {...characterArt(species, skin, mood === "sleepy" ? "content" : mood)}
                   overlays={[ACCESSORIES[u.id]]}
-                  className={cn("h-16", !unlocked && "opacity-30 grayscale")}
+                  className={cn("h-14", !unlocked && "opacity-30 grayscale")}
                 />
                 {!unlocked && <Lock className="absolute inset-0 m-auto size-5 text-ink-soft" />}
               </div>
               <p className="text-sm font-bold">{u.label}</p>
-              <p className="text-xs text-ink-soft">{unlocked ? "Unlocked" : `Reach level ${u.level}`}</p>
+              <p className="text-[11px] leading-tight text-ink-soft">{unlocked ? "Unlocked" : `Reach level ${u.level}`}</p>
             </li>
           )
         })}

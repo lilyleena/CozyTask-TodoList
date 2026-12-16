@@ -11,9 +11,13 @@ import type { Mood } from "@/features/companion/lib/mood"
  *
  * Palette keys: o outline, w body, p blush / inner ear, s belly or muzzle,
  * k markings, e eyes, h eye shine, m mouth, t tongue.
+ *
+ * The anime characters are drawn as a `patch` over the whole frame (hair, headgear, outfit),
+ * leaving the face pixels alone. They also use: k hair, j hair shine, w skin,
+ * s / n clothes, b accent, x metal or horns.
  * ------------------------------------------------------------------ */
 
-export const SPECIES_IDS = ["cat", "bunny", "bear", "frog", "penguin", "fox", "panda"] as const
+export const SPECIES_IDS = ["cat", "bunny", "bear", "frog", "penguin", "fox", "panda", "shinobi", "ronin", "kitsune", "oni"] as const
 export type SpeciesId = (typeof SPECIES_IDS)[number]
 
 interface Skin {
@@ -25,6 +29,10 @@ interface Skin {
 
 interface Character {
   label: string
+  /** Which tab of the character picker it appears under. */
+  group: "animal" | "anime"
+  /** Drawn over the finished frame. "~" keeps the pixel underneath, "." clears it. */
+  patch?: PixelGrid
   level: number
   /** Replaces the first rows of the frame: 4 rows of head room + 6 rows of head. */
   head?: PixelGrid
@@ -39,6 +47,7 @@ const skin = (id: string, label: string, level: number, colors: PixelPalette = {
 export const CHARACTERS: Record<SpeciesId, Character> = {
   cat: {
     label: "Cat",
+    group: "animal",
     level: 1,
     skins: [
       skin("cream", "Cream", 1),
@@ -49,6 +58,7 @@ export const CHARACTERS: Record<SpeciesId, Character> = {
   },
   bunny: {
     label: "Bunny",
+    group: "animal",
     level: 1,
     head: [
       "....oo....oo....",
@@ -71,6 +81,7 @@ export const CHARACTERS: Record<SpeciesId, Character> = {
   },
   bear: {
     label: "Bear",
+    group: "animal",
     level: 2,
     head: [
       EMPTY, EMPTY, EMPTY, EMPTY,
@@ -91,6 +102,7 @@ export const CHARACTERS: Record<SpeciesId, Character> = {
   },
   frog: {
     label: "Frog",
+    group: "animal",
     level: 3,
     head: [
       EMPTY, EMPTY, EMPTY, EMPTY,
@@ -111,6 +123,7 @@ export const CHARACTERS: Record<SpeciesId, Character> = {
   },
   penguin: {
     label: "Penguin",
+    group: "animal",
     level: 4,
     head: [
       EMPTY, EMPTY, EMPTY, EMPTY,
@@ -134,6 +147,7 @@ export const CHARACTERS: Record<SpeciesId, Character> = {
   },
   fox: {
     label: "Fox",
+    group: "animal",
     level: 5,
     head: [
       EMPTY, EMPTY, EMPTY,
@@ -155,6 +169,7 @@ export const CHARACTERS: Record<SpeciesId, Character> = {
   },
   panda: {
     label: "Panda",
+    group: "animal",
     level: 7,
     head: [
       EMPTY, EMPTY, EMPTY, EMPTY,
@@ -176,6 +191,130 @@ export const CHARACTERS: Record<SpeciesId, Character> = {
       skin("cherry", "Cherry", 12, { w: "#fff6f7", k: "#ef8fab", e: "#4a1f2c" }),
     ],
   },
+  shinobi: {
+    label: "Shinobi",
+    group: "anime",
+    level: 1,
+    patch: [
+      "................",
+      "...o...oo...o...",
+      "..oko.okko.oko..",
+      "..okkookkkokko..",
+      ".okkkkkjkkkkkko.",
+      "okkkjjkkkkkkkkko",
+      "okkkkkkkkkkkkkko",
+      "obbbboxxxxobbbbo",
+      "obbbboxooxobbbbo",
+      "okkwkwwwwwwkwkko",
+      "ok~~~~~~~~~~~~ko",
+      "ok~~~~~~~~~~~~ko",
+      "o~~~~~~~~~~~~~~o",
+      ".o~~~~~~~~~~~~o.",
+      "..onnnnnnnnnno..",
+      ".ossnnnnnnnnsso.",
+      ".osssssbbssssso.",
+      "..oooooooooooo..",
+    ],
+    skins: [
+      skin("sunset", "Sunset", 1, { w: "#ffe0c7", k: "#f3a64f", j: "#ffd08a", b: "#5b6c9e", x: "#dce3ea", s: "#e98552", n: "#ffc39a", e: "#3f5f9e" }),
+      skin("midnight", "Midnight", 3, { w: "#ffe0c7", k: "#4d4a6b", j: "#8b86b5", b: "#b9495b", x: "#dce3ea", s: "#575478", n: "#a7a2cc", e: "#9b3145" }),
+      skin("forest", "Forest", 5, { w: "#f5cfae", k: "#6f4e3d", j: "#a87c63", b: "#4f7a4b", x: "#e4e8dc", s: "#7fa46f", n: "#cfe0bd", e: "#3f6b3a" }),
+      skin("frost", "Frost", 7, { w: "#ffe6d8", k: "#cfdcea", j: "#ffffff", b: "#6689ad", x: "#eef3f8", s: "#8fadc9", n: "#dbe9f4", e: "#3d6f9c" }),
+    ],
+  },
+  ronin: {
+    label: "Ronin",
+    group: "anime",
+    level: 2,
+    patch: [
+      "......oooo......",
+      ".....okkkko.....",
+      ".....okjkko.....",
+      "......obbo......",
+      "....ooookooo....",
+      "..ookkkkkkkkoo..",
+      ".okkjjkkkkkkkko.",
+      "okkjkkkkkkkkkkko",
+      "okkkkkkkkkkkkkko",
+      "okkkwkwwwwkwkkko",
+      "ok~~~~~~~~~~~~ko",
+      "ok~~~~~~~~~~~~ko",
+      "o~~~~~~~~~~~~~~o",
+      ".o~~~~~~~~~~~~o.",
+      "..osswwwwwwsso..",
+      ".ossssnwwnsssso.",
+      ".obbbbbnnbbbbbo.",
+      "..oooooooooooo..",
+    ],
+    skins: [
+      skin("indigo", "Indigo", 2, { w: "#ffdfc4", k: "#3f3a52", j: "#7d7699", b: "#c2577a", s: "#6275ad", n: "#f5efe2", e: "#33415f" }),
+      skin("maple", "Maple", 4, { w: "#f3c9a5", k: "#7b3f35", j: "#b97562", b: "#4b3b47", s: "#cf6a58", n: "#fbe9d0", e: "#6b2c24" }),
+      skin("bamboo", "Bamboo", 6, { w: "#ffe0c7", k: "#4e5a3d", j: "#8d9c72", b: "#8a5a3c", s: "#86a76f", n: "#f4f0d8", e: "#3b4f2b" }),
+      skin("wisteria", "Wisteria", 8, { w: "#ffe6da", k: "#6b5291", j: "#ab93cf", b: "#4b3b47", s: "#b49bdc", n: "#faf5ff", e: "#553684" }),
+    ],
+  },
+  kitsune: {
+    label: "Kitsune",
+    group: "anime",
+    level: 4,
+    patch: [
+      "................",
+      "..o..........o..",
+      ".oko........oko.",
+      ".okpo......opko.",
+      ".okppo....oppko.",
+      ".okkkkooookkkko.",
+      "okkjjkkkkkkkkkko",
+      "okjkkkkbbkkkkkko",
+      "okkkkkkkkkkkkkko",
+      "okkwwkwwwwkwwkko",
+      "ok~~~~~~~~~~~~ko",
+      "ok~~~~~~~~~~~~ko",
+      "ok~~~~~~~~~~~~ko",
+      "okk~~~~~~~~~~kko",
+      "okknnnwwwwnnnkko",
+      "okknnnnbbnnnnkko",
+      "okobbbbbbbbbboko",
+      ".o.oooooooooo.o.",
+    ],
+    skins: [
+      skin("shrine", "Shrine", 4, { w: "#ffe4d2", k: "#f4eee4", j: "#ffffff", p: "#f39ab2", b: "#d9534f", n: "#fffaf2", e: "#b8423f" }),
+      skin("amber", "Amber", 6, { w: "#ffdfc4", k: "#e79a4f", j: "#ffcb8c", p: "#f7a7a0", b: "#7a4a3a", n: "#fff1da", e: "#9a5a14" }),
+      skin("sakura", "Sakura", 8, { w: "#ffe6df", k: "#f3a9c2", j: "#ffdce8", p: "#e06f94", b: "#a64468", n: "#fff6f9", e: "#a63d67" }),
+      skin("moon", "Moon", 10, { w: "#ffe6dc", k: "#8f86b8", j: "#cbc4ea", p: "#efa3bd", b: "#4f477a", n: "#f3f0ff", e: "#4f3f9a" }),
+    ],
+  },
+  oni: {
+    label: "Oni",
+    group: "anime",
+    level: 6,
+    patch: [
+      "................",
+      "...o........o...",
+      "..oxo......oxo..",
+      "..oxxo....oxxo..",
+      "..oxxooooooxxo..",
+      ".okkxkkkkkkxkko.",
+      "okkjjkkkkkkkkkko",
+      "okjkkkkkkkkkkkko",
+      "okkkkkkkkkkkkkko",
+      "okkwkkwwwwkkwkko",
+      "ok~~~~~~~~~~~~ko",
+      "ok~~~~~~~~~~~~ko",
+      "o~~~~~~~~~~~~~~o",
+      ".o~~~~~~~~~~~~o.",
+      "..osssswwsssso..",
+      ".osbssssssssbso.",
+      ".onnnnnbbnnnnno.",
+      "..oooooooooooo..",
+    ],
+    skins: [
+      skin("ember", "Ember", 6, { w: "#f6a29a", p: "#e06f78", k: "#4b3b47", j: "#8d7788", x: "#fff1c7", b: "#4b3b47", s: "#f1c14f", n: "#c98a2b", e: "#7c1f28" }),
+      skin("azure", "Azure", 8, { w: "#b9ddf0", p: "#f0a5bd", k: "#f4f1fa", j: "#ffffff", x: "#ffe08e", b: "#3f5f86", s: "#6f93bd", n: "#3f5f86", e: "#24456e" }),
+      skin("jade", "Jade", 10, { w: "#cfe6bd", p: "#f2a2a8", k: "#e2706a", j: "#f8a9a0", x: "#fff7e3", b: "#3f5c38", s: "#86a76f", n: "#4f7a4b", e: "#2f4f29" }),
+      skin("violet", "Violet", 12, { w: "#ddcff2", p: "#ee94b5", k: "#5e4a86", j: "#a28cca", x: "#ffd3e0", b: "#382b57", s: "#9d80c6", n: "#5e4a86", e: "#4a2585" }),
+    ],
+  },
 }
 
 /** The chosen skin of a character, or its first one if the id is missing or unknown. */
@@ -185,7 +324,7 @@ export function skinOf(species: SpeciesId, skinId?: string): Skin {
 }
 
 export function characterArt(species: SpeciesId, skinId: string | undefined, mood: Mood, blink = false) {
-  const { head, tint = [] } = CHARACTERS[species]
+  const { head, patch, tint = [] } = CHARACTERS[species]
   const rows = [...catGrid(mood, blink)]
   head?.forEach((row, y) => (rows[y] = row))
   for (const { rows: [top, bottom], cols: [left, right], to } of tint) {
@@ -193,6 +332,9 @@ export function characterArt(species: SpeciesId, skinId: string | undefined, moo
       rows[y] = [...rows[y]].map((ch, x) => (ch === "w" && x >= left && x <= right ? to : ch)).join("")
     }
   }
+  patch?.forEach((row, y) => {
+    rows[y] = [...row].map((ch, x) => (ch === "~" ? rows[y][x] : ch)).join("")
+  })
   const palette: PixelPalette = { ...CAT_PALETTE, ...skinOf(species, skinId).colors }
   return { grid: rows as PixelGrid, palette }
 }

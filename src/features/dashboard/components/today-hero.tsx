@@ -51,7 +51,7 @@ export function TodayHero() {
           <p className="flex items-center gap-2 text-sm font-bold text-ink-soft">
             <Icon className="size-4" /> {format(date, "EEEE, MMMM d, yyyy")}
           </p>
-          <h1 className="font-pixel mt-1 text-3xl leading-tight text-balance sm:text-4xl">{greeting.text}
+          <h1 className="font-pixel mt-1 text-3xl leading-tight text-balance wrap-anywhere sm:text-4xl">{greeting.text}
             {userName && <span className="text-pink-700">, {userName}</span>}!
           </h1>
           <p className="mt-1 text-ink-soft">{progressCopy(progress.done, progress.total)}</p>

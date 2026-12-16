@@ -131,7 +131,7 @@ export function StatsView() {
           {data.recent.length === 0 ? (
             <EmptyState compact art="cat" title="No wins logged yet" message="Your finished tasks will show up here." />
           ) : (
-            <ul className="grid gap-2">
+            <ul className="grid grid-cols-1 gap-2">
               {data.recent.map((t) => (
                 <li key={t.id} className="flex items-center gap-2 text-sm">
                   <span className={cn("size-2.5 shrink-0 rounded-sm", CATEGORY_MAP[t.category].dot)} aria-hidden />

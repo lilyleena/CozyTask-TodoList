@@ -123,13 +123,13 @@ function MobileNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-paper/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-paper/95 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
     >
-      <ul className="grid grid-cols-6">
+      <ul className="grid grid-cols-7">
         {NAV_ITEMS.map((item) => {
           const active = isActive(pathname, item.href)
           return (
-            <li key={item.href}>
+            <li key={item.href} className="min-w-0">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
@@ -137,7 +137,7 @@ function MobileNav() {
               >
                 <span
                   className={cn(
-                    "grid h-8 w-11 place-items-center rounded-xl border-2 transition-all",
+                    "grid h-8 w-full max-w-11 place-items-center rounded-xl border-2 transition-all",
                     active ? "border-ink bg-pink-300 shadow-[0_2px_0_0_var(--ink)]" : "border-transparent text-ink-soft"
                   )}
                 >

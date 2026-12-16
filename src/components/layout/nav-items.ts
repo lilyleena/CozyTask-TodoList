@@ -1,4 +1,4 @@
-import { CalendarDays, ChartColumnBig, House, ListTodo, PawPrint, Settings, Timer, type LucideIcon } from "lucide-react"
+import { CalendarDays, ChartColumnBig, House, ListTodo, NotebookPen, PawPrint, Settings, Timer, type LucideIcon } from "lucide-react"
 
 export interface NavItem {
   href: string
@@ -11,6 +11,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/tasks", label: "Tasks", icon: ListTodo },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/focus", label: "Focus", icon: Timer },
+  { href: "/notes", label: "Notes", icon: NotebookPen },
   { href: "/stats", label: "Stats", icon: ChartColumnBig },
   { href: "/companion", label: "Buddy", icon: PawPrint },
 ]

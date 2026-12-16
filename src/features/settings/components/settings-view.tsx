@@ -249,10 +249,10 @@ function DataCard() {
 
       <div className="mt-6 rounded-2xl border-2 border-dashed border-coral-300 bg-coral-300/10 p-4">
         <p className="font-bold">Start over</p>
-        <p className="mb-3 text-sm text-ink-soft">Deletes all tasks, focus history and your companion&apos;s progress (and the tasks&apos; copies in Google Calendar, if connected).</p>
+        <p className="mb-3 text-sm text-ink-soft">Deletes all tasks, notes, diary entries, focus history and your companion&apos;s progress (and the tasks&apos; copies in Google Calendar, if connected).</p>
         <ConfirmDialog
           title="Reset everything?"
-          description="This permanently deletes all your tasks, focus sessions, XP and settings from this browser. Export a backup first if you might want them back."
+          description="This permanently deletes all your tasks, notes, diary entries, focus sessions, XP and settings from this browser. Export a backup first if you might want them back."
           confirmLabel="Delete everything"
           onConfirm={() => {
             resetAllData()
@@ -272,7 +272,7 @@ function DataCard() {
             <AlertDialogTitle>Replace your data?</AlertDialogTitle>
             <AlertDialogDescription>
               {pending &&
-                `This backup has ${pending.data.tasks.length} tasks and ${pending.data.focus.history.length} focus sessions. Importing replaces everything currently in this browser.`}
+                `This backup has ${pending.data.tasks.length} tasks and ${pending.data.focus.history.length} focus sessions. ${pending.data.notes ? "Importing replaces everything currently in this browser." : "Importing replaces everything currently in this browser, except your notes and diary (this backup is older than them)."}`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

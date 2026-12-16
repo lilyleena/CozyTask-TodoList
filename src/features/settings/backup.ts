@@ -7,6 +7,8 @@ import { useCompanionStore } from "@/features/companion/store"
 import { persistedCompanionSchema } from "@/features/companion/schema"
 import { useFocusStore } from "@/features/focus/store"
 import { persistedFocusSchema } from "@/features/focus/schema"
+import { useNotesStore } from "@/features/notes/store"
+import { persistedNotesSchema } from "@/features/notes/schema"
 import { useTaskStore } from "@/features/tasks/store"
 import { persistedTasksSchema } from "@/features/tasks/schema"
 import { useSettingsStore } from "./store"
@@ -23,6 +25,8 @@ export const backupSchema = z.object({
     companion: persistedCompanionSchema,
     focus: persistedFocusSchema,
     settings: persistedSettingsSchema,
+    // Optional: backups made before notes existed don't have it.
+    notes: persistedNotesSchema.optional(),
   }),
 })
 
@@ -33,12 +37,14 @@ export function createBackup(): Backup {
   const c = useCompanionStore.getState()
   const f = useFocusStore.getState()
   const s = useSettingsStore.getState()
+  const { notes, diary } = useNotesStore.getState()
   return {
     app: "cozytask",
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
     data: {
       tasks,
+      notes: { notes, diary },
       companion: {
         name: c.name,
         xp: c.xp,
@@ -85,7 +91,7 @@ export function downloadBackup() {
 
 /** Parses + validates a backup file. Returns a readable error instead of throwing. */
 export async function readBackup(file: File): Promise<{ ok: true; backup: Backup } | { ok: false; error: string }> {
-  if (file.size > 5 * 1024 * 1024) return { ok: false, error: "That file is too big to be a backup." }
+  if (file.size > 15 * 1024 * 1024) return { ok: false, error: "That file is too big to be a backup." }
   let json: unknown
   try {
     json = JSON.parse(await file.text())
@@ -102,6 +108,8 @@ export function restoreBackup({ data }: Backup) {
   useCompanionStore.setState(data.companion)
   useFocusStore.setState(data.focus)
   useSettingsStore.setState({ ...data.settings, onboarded: true })
+  // An older backup knows nothing about notes, so importing it leaves them alone.
+  if (data.notes) useNotesStore.getState().replaceAll(data.notes)
 }
 
 /**
@@ -113,6 +121,7 @@ export function resetAllData() {
   useCompanionStore.setState(useCompanionStore.getInitialState(), true)
   useFocusStore.setState(useFocusStore.getInitialState(), true)
   useSettingsStore.setState(useSettingsStore.getInitialState(), true)
+  useNotesStore.getState().replaceAll({ notes: [], diary: [] })
   for (const key of Object.keys(localStorage)) {
     if (key.startsWith(`${STORAGE_PREFIX}:`) && key !== `${STORAGE_PREFIX}:google`) localStorage.removeItem(key)
   }

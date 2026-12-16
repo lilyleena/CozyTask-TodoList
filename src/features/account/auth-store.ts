@@ -12,13 +12,15 @@ interface AuthState {
   status: AuthStatus
   promptOpen: boolean
   pending: Partial<TaskInput> | null
+  /** Finishes the sentence "Sign in to …" in the popup. */
+  purpose: string
   /** Asks the server whether there's a session (reads /api/auth/session). */
   refresh: () => Promise<AuthStatus>
   /**
    * Resolves true when signed in. Otherwise opens the sign-in popup and resolves false.
    * UX only: Server Actions must still check the session themselves.
    */
-  requireSignIn: (pending?: Partial<TaskInput>) => Promise<boolean>
+  requireSignIn: (pending?: Partial<TaskInput>, purpose?: string) => Promise<boolean>
   closePrompt: () => void
   /** Saves the pending task across the Google redirect. */
   savePending: () => void
@@ -32,6 +34,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   status: "loading",
   promptOpen: false,
   pending: null,
+  purpose: "add tasks",
 
   refresh: () =>
     (inFlight ??= fetch("/api/auth/session", { cache: "no-store" })
@@ -46,10 +49,10 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
         inFlight = null
       })),
 
-  requireSignIn: async (pending) => {
+  requireSignIn: async (pending, purpose = "add tasks") => {
     const status = get().status === "loading" ? await get().refresh() : get().status
     if (status === "authenticated") return true
-    set({ promptOpen: true, pending: pending ?? null })
+    set({ promptOpen: true, pending: pending ?? null, purpose })
     return false
   },
 

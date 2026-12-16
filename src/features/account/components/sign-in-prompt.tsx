@@ -17,6 +17,7 @@ import { useAuthStore } from "../auth-store"
 export function SignInPrompt() {
   const open = useAuthStore((s) => s.promptOpen)
   const pendingTitle = useAuthStore((s) => s.pending?.title)
+  const purpose = useAuthStore((s) => s.purpose)
   const [redirecting, setRedirecting] = useState(false)
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export function SignInPrompt() {
           <div className="flex flex-col items-center gap-3 text-center">
             <PixelSprite grid={catGrid("happy")} palette={CAT_PALETTE} className="h-16 animate-bob" />
             <DialogHeader className="items-center text-center">
-              <DialogTitle className="text-xl">Sign in to add tasks</DialogTitle>
+              <DialogTitle className="text-xl">Sign in to {purpose}</DialogTitle>
               <DialogDescription>
                 {pendingTitle ? (
                   <>
@@ -55,7 +56,7 @@ export function SignInPrompt() {
                     <b className="text-ink">&ldquo;{pendingTitle}&rdquo;</b>.
                   </>
                 ) : (
-                  "Sign in with your Google account to start planning with CozyTask."
+                  "Sign in with your Google account to continue with CozyTask."
                 )}
               </DialogDescription>
             </DialogHeader>

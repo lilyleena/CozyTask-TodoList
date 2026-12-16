@@ -29,6 +29,7 @@ No setup or environment variables are needed. **Google Calendar sync** is option
 - **Calendar:** month and week views, markers on days with tasks, panel for the selected day.
 - **Stats:** total completed, streaks, most productive weekday, 7-day chart, 15-week history grid, category breakdown.
 - **Focus:** Pomodoro timer (focus, short break, long break) with adjustable lengths and a session log. It keeps running across pages and reloads.
+- **Notes & diary:** Notion-style notes (headings, to-dos, lists, quotes, code, `/` menu, pins, search) and a diary with one page per day and a mood.
 - **Companion:** earns XP, levels up, unlocks characters, skins and accessories, reacts to your day, gets treats for daily goals.
 - **Site blocking:** blocks YouTube, Facebook, TikTok and Instagram while a focus session runs, with a cancel button. A web page can't block other tabs, so this needs the small extension in `extension/`: open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and pick that folder. It listens on `localhost` and `cozy-task.vercel.app`; if your domain is different, edit `matches` in `extension/manifest.json`.
 - **Settings:** your name, companion name, week start, default category and priority, daily goal, timer sound, JSON backup export/import, reset everything.
@@ -52,6 +53,7 @@ src/
     calendar/          month + week views and day panel
     stats/             pure stat helpers + charts
     focus/             schema.ts, Pomodoro store, global ticker, timer UI
+    notes/             schema.ts, store, Tiptap editor, notes and diary UI
     companion/         schema.ts, XP/levels, mood, treats, rewards glue, companion UI
     settings/          schema.ts, store, backup (export/import/reset), settings page, welcome dialog
     google/            Apps Script source, bridge contracts (schema.ts), client store, sync engine, events hook, setup UI

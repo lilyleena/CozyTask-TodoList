@@ -36,7 +36,10 @@ interface FocusState {
   /** Focus sessions finished in the current cycle, for long-break timing. */
   cycleCount: number
   history: FocusSession[]
+  /** Block distracting sites during focus sessions (needs the browser extension). */
+  blockSites: boolean
 
+  setBlockSites: (on: boolean) => void
   setMode: (mode: TimerMode) => void
   start: () => void
   pause: () => void
@@ -73,7 +76,9 @@ export const useFocusStore = create<FocusState>()(
         remainingMs: minutesToMs(DEFAULT_SETTINGS.focus),
         cycleCount: 0,
         history: [],
+        blockSites: true,
 
+        setBlockSites: (blockSites) => set({ blockSites }),
         setMode: (mode) => set(idleIn(mode)),
 
         start: () => {
@@ -132,6 +137,7 @@ export const useFocusStore = create<FocusState>()(
         remainingMs: s.remainingMs,
         cycleCount: s.cycleCount,
         history: s.history,
+        blockSites: s.blockSites,
       }),
     }
   )

@@ -8,7 +8,8 @@ import { toast } from "sonner"
 import { PageHeader, SectionTitle } from "@/components/layout/page-header"
 import { PixelProgress } from "@/components/pixel/pixel-progress"
 import { PixelSprite } from "@/components/pixel/pixel-sprite"
-import { ACCESSORIES, CAT_PALETTE, catGrid, TREAT_SPRITES } from "@/components/pixel/sprites"
+import { characterArt } from "@/components/pixel/characters"
+import { ACCESSORIES, TREAT_SPRITES } from "@/components/pixel/sprites"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
@@ -20,6 +21,7 @@ import { TREATS, type TreatId } from "../lib/treats"
 import { COMPANION_NAME_MAX, renameSchema } from "../schema"
 import { useCompanionStore } from "../store"
 import { useCompanion, useToday } from "../use-companion"
+import { CharacterPicker } from "./character-picker"
 import { CompanionSprite } from "./companion-sprite"
 
 export function CompanionView() {
@@ -72,6 +74,7 @@ export function CompanionView() {
           <PantryCard />
         </div>
 
+        <CharacterPicker level={c.level} />
         <AccessoriesCard level={c.level} mood={c.mood} />
         <HowToCard />
       </div>
@@ -220,6 +223,8 @@ function PantryCard() {
 }
 
 function AccessoriesCard({ level, mood }: { level: number; mood: ReturnType<typeof useCompanion>["mood"] }) {
+  const species = useCompanionStore((s) => s.species)
+  const skin = useCompanionStore((s) => s.skins[s.species])
   return (
     <section className="cozy-card p-5 sm:p-6">
       <SectionTitle>Wardrobe</SectionTitle>
@@ -236,8 +241,7 @@ function AccessoriesCard({ level, mood }: { level: number; mood: ReturnType<type
             >
               <div className="relative">
                 <PixelSprite
-                  grid={catGrid(mood === "sleepy" ? "content" : mood)}
-                  palette={CAT_PALETTE}
+                  {...characterArt(species, skin, mood === "sleepy" ? "content" : mood)}
                   overlays={[ACCESSORIES[u.id]]}
                   className={cn("h-16", !unlocked && "opacity-30 grayscale")}
                 />

@@ -36,4 +36,5 @@ export const persistedFocusSchema = z.object({
   remainingMs: z.number().min(0).catch(25 * 60_000),
   cycleCount: z.number().int().min(0).catch(0),
   history: lenientArray(focusSessionSchema),
+  blockSites: z.boolean().catch(true),
 })

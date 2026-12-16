@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { CompanionSprite } from "@/features/companion/components/companion-sprite"
 import { useCompanion } from "@/features/companion/use-companion"
 import { MiniTimer } from "@/features/focus/components/mini-timer"
+import { useSiteBlockerBridge } from "@/features/focus/blocker"
 import { useFocusTicker } from "@/features/focus/use-focus-ticker"
 import { TaskEditorDialog } from "@/features/tasks/components/task-form-dialog"
 import { useTaskEditor } from "@/features/tasks/editor-store"
@@ -165,6 +166,7 @@ function LoadingScreen() {
 
 function FocusTicker() {
   useFocusTicker()
+  useSiteBlockerBridge()
   return null
 }
 

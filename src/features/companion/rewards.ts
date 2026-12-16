@@ -8,6 +8,7 @@ import type { Task } from "@/features/tasks/types"
 import { useCompanionStore, type XpResult } from "./store"
 import { focusXp, UNLOCKABLES, XP_PER_PRIORITY } from "./lib/levels"
 import { TREATS } from "./lib/treats"
+import { CHARACTERS, SPECIES_IDS } from "@/components/pixel/characters"
 
 /**
  * Cross-feature glue: tasks & focus sessions feed the companion.
@@ -18,8 +19,10 @@ function announceLevelUp(result: XpResult) {
   if (!result.leveledUp) return
   const { name } = useCompanionStore.getState()
   const unlock = UNLOCKABLES.find((u) => u.level === result.level)
+  const character = SPECIES_IDS.map((id) => CHARACTERS[id]).find((c) => c.level === result.level)
+  const news = [character && `New character: ${character.label}`, unlock && `New accessory: ${unlock.label}`].filter(Boolean)
   toast.success(`${name} reached level ${result.level}!`, {
-    description: unlock ? `New accessory unlocked: ${unlock.label} ✿` : "Keep going, you're doing great.",
+    description: news.length > 0 ? `${news.join(" · ")} ✿` : "Keep going, you're doing great.",
   })
 }
 

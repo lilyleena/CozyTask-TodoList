@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { PixelSprite } from "@/components/pixel/pixel-sprite"
-import { ACCESSORIES, CAT_PALETTE, catGrid, SWEAT_DROP } from "@/components/pixel/sprites"
+import { characterArt } from "@/components/pixel/characters"
+import { ACCESSORIES, SWEAT_DROP } from "@/components/pixel/sprites"
 import { cn } from "@/lib/utils"
 import type { Unlockable } from "../lib/levels"
 import type { Mood } from "../lib/mood"
@@ -18,6 +19,8 @@ interface CompanionSpriteProps {
 
 export function CompanionSprite({ mood, accessories = [], className, still }: CompanionSpriteProps) {
   const [blink, setBlink] = useState(false)
+  const species = useCompanionStore((s) => s.species)
+  const skin = useCompanionStore((s) => s.skins[s.species])
   const reactionAt = useCompanionStore((s) => s.lastReactionAt)
   const [hopping, setHopping] = useState(false)
 
@@ -55,7 +58,7 @@ export function CompanionSprite({ mood, accessories = [], className, still }: Co
   return (
     <div className={cn("relative", className)}>
       <div className={cn(!still && mood !== "sleepy" && "animate-bob", hopping && "animate-wiggle")}>
-        <PixelSprite grid={catGrid(mood, blink)} palette={CAT_PALETTE} overlays={overlays} className="h-full w-full" />
+        <PixelSprite {...characterArt(species, skin, mood, blink)} overlays={overlays} className="h-full w-full" />
       </div>
       {mood === "sleepy" && !still && (
         <span className="font-pixel absolute top-[12%] right-[2%] text-sm text-ink-soft [animation:zzz_2.2s_ease-out_infinite]">

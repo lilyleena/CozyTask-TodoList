@@ -47,6 +47,8 @@ export function createBackup(): Backup {
         treats: c.treats,
         lastRewardDate: c.lastRewardDate,
         rewardsClaimed: c.rewardsClaimed,
+        species: c.species,
+        skins: c.skins,
       },
       // A running timer can't be meaningfully restored elsewhere, so export it idle.
       focus: {
@@ -57,6 +59,7 @@ export function createBackup(): Backup {
         remainingMs: f.settings[f.mode] * 60_000,
         cycleCount: f.cycleCount,
         history: f.history,
+        blockSites: f.blockSites,
       },
       settings: {
         userName: s.userName,

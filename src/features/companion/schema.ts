@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { SPECIES_IDS } from "@/components/pixel/characters"
 import { dateKeySchema } from "@/lib/schema"
 
 export const COMPANION_NAME_MAX = 16
@@ -24,6 +25,9 @@ export const persistedCompanionSchema = z.object({
     .catch({ strawberry: 0, cookie: 0, onigiri: 0 }),
   lastRewardDate: dateKeySchema.nullable().catch(null),
   rewardsClaimed: count,
+  species: z.enum(SPECIES_IDS).catch("cat"),
+  /** species -> chosen skin id, so each character remembers its own look. */
+  skins: z.record(z.string(), z.string()).catch({}),
 })
 
 export const renameSchema = z.object({ name: companionNameSchema })

@@ -6,6 +6,7 @@ import { validatedMerge } from "@/lib/schema"
 import { persistStorage, storageKey } from "@/lib/storage"
 import { COMPANION_NAME_MAX, persistedCompanionSchema } from "./schema"
 import type { DateKey } from "@/lib/date"
+import type { SpeciesId } from "@/components/pixel/characters"
 import { DAILY_GOAL_BONUS, levelFromXp, TREAT_XP } from "./lib/levels"
 import { randomTreat, type TreatId } from "./lib/treats"
 
@@ -24,10 +25,15 @@ interface CompanionState {
   treats: Record<TreatId, number>
   lastRewardDate: DateKey | null
   rewardsClaimed: number
+  species: SpeciesId
+  /** species -> chosen skin id. */
+  skins: Record<string, string>
   /** Bumped on interactions so the sprite can play a reaction. */
   lastReactionAt: number
 
   rename: (name: string) => void
+  setSpecies: (species: SpeciesId) => void
+  setSkin: (species: SpeciesId, skin: string) => void
   setDailyGoal: (goal: number) => void
   grantForTask: (taskId: string, xp: number) => XpResult
   revokeForTask: (taskId: string) => number
@@ -57,7 +63,12 @@ export const useCompanionStore = create<CompanionState>()(
         treats: { strawberry: 0, cookie: 0, onigiri: 0 },
         lastRewardDate: null,
         rewardsClaimed: 0,
+        species: "cat",
+        skins: {},
         lastReactionAt: 0,
+
+        setSpecies: (species) => set({ species, lastReactionAt: Date.now() }),
+        setSkin: (species, skin) => set({ skins: { ...get().skins, [species]: skin }, lastReactionAt: Date.now() }),
 
         rename: (name) => set({ name: name.trim().slice(0, COMPANION_NAME_MAX) || "Mochi" }),
         setDailyGoal: (goal) => set({ dailyGoal: Math.min(20, Math.max(1, Math.round(goal))) }),
@@ -111,6 +122,8 @@ export const useCompanionStore = create<CompanionState>()(
         treats: s.treats,
         lastRewardDate: s.lastRewardDate,
         rewardsClaimed: s.rewardsClaimed,
+        species: s.species,
+        skins: s.skins,
       }),
     }
   )

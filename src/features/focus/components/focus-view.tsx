@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { useNow } from "@/hooks/use-now"
 import { cn } from "@/lib/utils"
 import { formatClock } from "../format"
+import { BlockerCard } from "./blocker-card"
 import { MODE_META, remainingOf, SETTING_LIMITS, useFocusStore, type TimerMode } from "../store"
 
 const MODE_STYLE: Record<TimerMode, { bg: string; fill: string }> = {
@@ -27,6 +28,7 @@ export function FocusView() {
       <div className="grid gap-6 [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_340px]">
         <TimerCard />
         <div className="grid content-start gap-6 [&>*]:min-w-0 md:grid-cols-2 xl:grid-cols-1">
+          <BlockerCard />
           <SettingsCard />
           <HistoryCard />
         </div>

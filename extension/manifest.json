@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "CozyTask Focus Blocker",
+  "version": "1.0.0",
+  "description": "Blocks YouTube, Facebook, TikTok and Instagram while a CozyTask focus session is running.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://*.youtu.be/*",
+    "*://*.facebook.com/*",
+    "*://*.fb.com/*",
+    "*://*.fb.watch/*",
+    "*://*.tiktok.com/*",
+    "*://*.instagram.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://localhost/*", "https://cozy-task.vercel.app/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

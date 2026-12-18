@@ -15,9 +15,12 @@ import type { Mood } from "@/features/companion/lib/mood"
  * The anime characters are drawn as a `patch` over the whole frame (hair, headgear, outfit),
  * leaving the face pixels alone. They also use: k hair, j hair shine, w skin,
  * s / n clothes, b accent, x metal or horns.
+ *
+ * Pirates also change clothes per skin: the skin's `outfit` replaces the last
+ * four rows. Their headgear uses c / d / x, so it keeps its color across outfits.
  * ------------------------------------------------------------------ */
 
-export const SPECIES_IDS = ["cat", "bunny", "bear", "frog", "penguin", "fox", "panda", "shinobi", "ronin", "kitsune", "oni"] as const
+export const SPECIES_IDS = ["cat", "bunny", "bear", "frog", "penguin", "fox", "panda", "shinobi", "ronin", "kitsune", "oni", "barnacle", "marlin", "corsair", "leviathan"] as const
 export type SpeciesId = (typeof SPECIES_IDS)[number]
 
 interface Skin {
@@ -25,12 +28,14 @@ interface Skin {
   label: string
   level: number
   colors: PixelPalette
+  /** Replaces the last rows of the frame, for skins with their own clothes. */
+  outfit?: PixelGrid
 }
 
 interface Character {
   label: string
   /** Which tab of the character picker it appears under. */
-  group: "animal" | "anime"
+  group: "animal" | "anime" | "pirate"
   /** Drawn over the finished frame. "~" keeps the pixel underneath, "." clears it. */
   patch?: PixelGrid
   level: number
@@ -43,6 +48,45 @@ interface Character {
 
 const EMPTY = "................"
 const skin = (id: string, label: string, level: number, colors: PixelPalette = {}): Skin => ({ id, label, level, colors })
+
+/** One outfit per island or season. s main cloth, n second cloth, b trim, w skin. */
+const OUTFITS = {
+  summer: [
+    "..osswwwwwwsso..",
+    ".osbssnwwnssbso.",
+    ".osssbsnnsbssso.",
+    "..oooooooooooo..",
+  ],
+  desert: [
+    "..onnnnnnnnnno..",
+    ".ossnnnnnnnnsso.",
+    ".oddddddddddddo.",
+    "..oooooooooooo..",
+  ],
+  winter: [
+    "..obbbbbbbbbbo..",
+    ".onnnbbnnnnnnno.",
+    ".ossssbbsssssso.",
+    "..oooooooooooo..",
+  ],
+  storm: [
+    "..ossnwwwwnsso..",
+    ".osssnbwwbnssso.",
+    ".ossssnbbnsssso.",
+    "..oooooooooooo..",
+  ],
+} as const satisfies Record<string, PixelGrid>
+
+const ISLANDS = [
+  { id: "summer", label: "Coral Cove", outfit: OUTFITS.summer, colors: { s: "#f08a7e", n: "#fff3df", b: "#ffe08e" } },
+  { id: "desert", label: "Dune Isle", outfit: OUTFITS.desert, colors: { s: "#d9a35f", n: "#f6e4bd", b: "#8a5a3c" } },
+  { id: "winter", label: "Frost Cape", outfit: OUTFITS.winter, colors: { s: "#6f93bd", n: "#eef6fc", b: "#d9534f" } },
+  { id: "storm", label: "Storm Reef", outfit: OUTFITS.storm, colors: { s: "#4f477a", n: "#b49bdc", b: "#f1c14f" } },
+]
+
+/** The four island skins, unlocking two levels apart from the character's own level. */
+const islandSkins = (level: number, base: PixelPalette): Skin[] =>
+  ISLANDS.map(({ colors, ...island }, i) => ({ ...island, level: level + i * 2, colors: { ...base, ...colors } }))
 
 export const CHARACTERS: Record<SpeciesId, Character> = {
   cat: {
@@ -315,6 +359,98 @@ export const CHARACTERS: Record<SpeciesId, Character> = {
       skin("violet", "Violet", 12, { w: "#ddcff2", p: "#ee94b5", k: "#5e4a86", j: "#a28cca", x: "#ffd3e0", b: "#382b57", s: "#9d80c6", n: "#5e4a86", e: "#4a2585" }),
     ],
   },
+  barnacle: {
+    label: "Luffy",
+    group: "pirate",
+    level: 1,
+    patch: [
+      "..o...o..o...o..",
+      ".oko.okooko.oko.",
+      ".okkokkkkkkokko.",
+      "okkjkkkkkkkjkkko",
+      "okjkkkkkkkkkkkko",
+      "okkkkkkkkkkkkkko",
+      "occcccccccccccco",
+      "ocddccccccccddco",
+      "okkkkkkkkkkkkkko",
+      "okkwkwwwwwwkwkko",
+      "ok~~~~~~~~~~~~ko",
+      "ok~~~~~~~~~~~~ko",
+      "o~~~~~~~~~~~~~~o",
+      ".o~~~~~~~~~~~~o.",
+      EMPTY, EMPTY, EMPTY, EMPTY,
+    ],
+    skins: islandSkins(1, { w: "#e8b08c", k: "#5b3a6e", j: "#9b72b0", c: "#f08a2e", d: "#ffd08a", e: "#3d2449" }),
+  },
+  marlin: {
+    label: "Zoro",
+    group: "pirate",
+    level: 8,
+    patch: [
+      "............ooo.",
+      "....oooooooooxo.",
+      "..ookkkkkkkkoxo.",
+      ".okkjjkkkkkooooo",
+      ".okjkkkkkkkkkoxo",
+      "okkkkkkkkkkkkoco",
+      "occccccccccccoco",
+      "occcccddcccccoco",
+      "okkkkkkkkkkkkkko",
+      "okwwkwwwwwwkwwko",
+      "ok~~~~~~~~~~~~ko",
+      "ok~~~~~~~~~~~~ko",
+      "o~~~~~~~~~~~~~~o",
+      ".o~~~~~~~~~~~~o.",
+      EMPTY, EMPTY, EMPTY, EMPTY,
+    ],
+    skins: islandSkins(8, { w: "#f0c29c", k: "#31425e", j: "#6c84a8", c: "#8d2f45", d: "#e4e8ee", x: "#e4e8ee", e: "#24314a" }),
+  },
+  corsair: {
+    label: "Shanks",
+    group: "pirate",
+    level: 9,
+    patch: [
+      "...........ooo..",
+      "..........oddo..",
+      ".....oooooodo...",
+      "....occcccddo...",
+      "..oocccccccccoo.",
+      "occccccccccccccc",
+      ".oddddddddddddo.",
+      "okkkkkkkkkkkkkko",
+      "okjjkkkkkkkkjjko",
+      "okkwkwwwwwwkwkko",
+      "ok~~~~~~~~~~~~ko",
+      "ok~~~~~~~~~~~~ko",
+      "ok~~~~~~~~~~~~ko",
+      "okk~~~~~~~~~~kko",
+      EMPTY, EMPTY, EMPTY, EMPTY,
+    ],
+    skins: islandSkins(9, { w: "#d9a07c", k: "#7d8694", j: "#c9d1dc", c: "#2f5d50", d: "#f6e4bd", e: "#2c3540" }),
+  },
+  leviathan: {
+    label: "Kaido",
+    group: "pirate",
+    level: 10,
+    patch: [
+      ".o.o........o.o.",
+      "ododo......ododo",
+      ".oddo......oddo.",
+      "..oddo....oddo..",
+      "...oddooooddo...",
+      "..occccccccccco.",
+      "occcccccccccccco",
+      "occcoocccccoocco",
+      "occccccccccccccc",
+      "occwccwwwwccwcco",
+      "od~~~~~~~~~~~~do",
+      "oc~~~~~~~~~~~~co",
+      "o~~~~~~~~~~~~~~o",
+      ".o~~~~~~~~~~~~o.",
+      EMPTY, EMPTY, EMPTY, EMPTY,
+    ],
+    skins: islandSkins(10, { w: "#e6d3c2", p: "#e58f86", c: "#7a2e2a", d: "#f1c14f", e: "#3d1513" }),
+  },
 }
 
 /** The chosen skin of a character, or its first one if the id is missing or unknown. */
@@ -335,6 +471,8 @@ export function characterArt(species: SpeciesId, skinId: string | undefined, moo
   patch?.forEach((row, y) => {
     rows[y] = [...row].map((ch, x) => (ch === "~" ? rows[y][x] : ch)).join("")
   })
-  const palette: PixelPalette = { ...CAT_PALETTE, ...skinOf(species, skinId).colors }
+  const { colors, outfit } = skinOf(species, skinId)
+  outfit?.forEach((row, i) => (rows[rows.length - outfit.length + i] = row))
+  const palette: PixelPalette = { ...CAT_PALETTE, ...colors }
   return { grid: rows as PixelGrid, palette }
 }

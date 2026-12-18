@@ -30,7 +30,7 @@ No setup or environment variables are needed. **Google Calendar sync** is option
 - **Stats:** total completed, streaks, most productive weekday, 7-day chart, 15-week history grid, category breakdown.
 - **Focus:** Pomodoro timer (focus, short break, long break) with adjustable lengths and a session log. It keeps running across pages and reloads.
 - **Notes & diary:** Notion-style notes (headings, to-dos, lists, quotes, code, `/` menu, templates, colors, pins, search) and a diary with one page per day, moods, a mood calendar, a writing streak and daily prompts.
-- **Companion:** earns XP, levels up, unlocks characters (animals and original anime-style heroes), skins and accessories, reacts to your day, gets treats for daily goals.
+- **Companion:** earns XP, levels up, unlocks characters (animals, original anime-style heroes and original pirates), skins and accessories, reacts to your day, gets treats for daily goals.
 - **Site blocking:** blocks YouTube, Facebook, TikTok and Instagram while a focus session runs, with a cancel button. A web page can't block other tabs, so this needs the small extension in `extension/`: open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and pick that folder. It listens on `localhost` and `cozy-task.vercel.app`; if your domain is different, edit `matches` in `extension/manifest.json`.
 - **Settings:** your name, companion name, week start, default category and priority, daily goal, timer sound, JSON backup export/import, reset everything.
 - **First run:** a short welcome dialog with optional starter tasks.

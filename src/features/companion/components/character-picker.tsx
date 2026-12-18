@@ -56,6 +56,7 @@ export const TILE_GRID = "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,8rem))]
 const GROUPS = [
   { id: "animal", label: "Animals" },
   { id: "anime", label: "Anime" },
+  { id: "pirate", label: "Pirates" },
 ] as const
 
 export function CharacterPicker({ level }: { level: number }) {
